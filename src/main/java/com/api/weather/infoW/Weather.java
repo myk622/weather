@@ -27,7 +27,6 @@ public class Weather extends Cities {
 
     private String image;
 
-
     public Weather(String city, long id) {
         this.title = city;
         this.id = id;
@@ -131,31 +130,32 @@ public class Weather extends Cities {
                 '}';
     }
 
-    //Main
+    // Main
     public void weather1(String city) {
 
         latitude = 0;
         longitude = 0;
-        Map<String,Double> locationMap = new HashMap<>();
+        Map<String, Double> locationMap = new HashMap<>();
 
         city = city.replace(' ', '+');
-        String urlString1 = "https://geocoding-api.open-meteo.com/v1/search?name=" + city + "&count=1&language=en&format=json";
+        String urlString1 = "https://geocoding-api.open-meteo.com/v1/search?name=" + city
+                + "&count=1&language=en&format=json";
         try {
-            //Http Anfrage
-            //Создаём соединением с сервером и запрашиваем с него информацию(Методом "GET")
+            // Http Anfrage
+            // Создаём соединением с сервером и запрашиваем с него информацию(Методом "GET")
             HttpURLConnection connection = httpAnfrage(urlString1);
 
-            //Bekommen Antwort vom Server
-            //записываем полученные данные в StringBuffer response
+            // Bekommen Antwort vom Server
+            // записываем полученные данные в StringBuffer response
             StringBuffer response = jsonInhalt(connection);
 
-            //Parsing Json Antwort
-            //из JSON в JsonNode для работы с ним
+            // Parsing Json Antwort
+            // из JSON в JsonNode для работы с ним
             ObjectMapper objectMapper = new ObjectMapper();
             JsonNode rootNode = objectMapper.readTree(response.toString());
             JsonNode result = rootNode.path("results");
 
-            //является массивом и содержит хотя бы один элемент
+            // является массивом и содержит хотя бы один элемент
             if (result.isArray() && result.size() > 0) {
                 JsonNode location = result.get(0);
                 latitude = location.path("latitude").asDouble();
@@ -166,13 +166,13 @@ public class Weather extends Cities {
                 weatherInfo.forEach((key, value) -> System.out.println("Key: " + key + ", Value: " + value));
                 System.out.println();
                 System.out.println("-".repeat(30));
-                //тут
-                locationMap.put("latitude",latitude);
-                locationMap.put("longitude",longitude);
+                // тут
+                locationMap.put("latitude", latitude);
+                locationMap.put("longitude", longitude);
                 zuweisungLocation(locationMap);
-                zuweisung(weather2(latitude,longitude));
+                zuweisung(weather2(latitude, longitude));
             } else {
-                //нужно обработать не нахождение
+                // нужно обработать не нахождение
                 System.out.println("City not found.");
             }
 
@@ -184,26 +184,27 @@ public class Weather extends Cities {
 
     public Map<String, String> weather2(double latitude, double longitude) {
         Map<String, String> weatherInfo = new HashMap<>();
-        String UrlTemperatur = "https://api.open-meteo.com/v1/forecast?latitude=" + latitude + "&longitude=" + longitude + "&current=temperature_2m,relative_humidity_2m,is_day,rain,cloud_cover,wind_speed_10m";
+        String UrlTemperatur = "https://api.open-meteo.com/v1/forecast?latitude=" + latitude + "&longitude=" + longitude
+                + "&current=temperature_2m,relative_humidity_2m,is_day,rain,cloud_cover,wind_speed_10m";
 
         try {
-            //1
+            // 1
             HttpURLConnection connection = httpAnfrage(UrlTemperatur);
 
-            //2
+            // 2
             StringBuffer responce = jsonInhalt(connection);
 
-            //3
+            // 3
             ObjectMapper objectMapper = new ObjectMapper();
             JsonNode rootNode = objectMapper.readTree(responce.toString());
             JsonNode current = rootNode.path("current");
-            
-            //температура
+
+            // температура
             double temperatureNum = current.path("temperature_2m").asDouble();
             temperature = temperatureNum + "°C";
             weatherInfo.put("temperature", temperature);
-            
-            //дождь
+
+            // дождь
             double rainNum = current.path("rain").asDouble();
             rain = "";
             if (rainNum == 0) {
@@ -218,7 +219,7 @@ public class Weather extends Cities {
                 rain = "strong rain";
             }
             weatherInfo.put("rain", rain);
-            //облачно/солнечно
+            // облачно/солнечно
             double cloudsNum = current.path("cloud_cover").asDouble();
             cloudy = "";
             if (cloudsNum >= 0 && cloudsNum <= 25) {
@@ -231,23 +232,23 @@ public class Weather extends Cities {
                 cloudy = "cloudy/foggy";
             }
             weatherInfo.put("cloudy", cloudy);
-            //скорость ветра
+            // скорость ветра
             windSpeedNum = current.path("wind_speed_10m").asDouble();
             windSp = windSpeedNum + "km/h";
             weatherInfo.put("windSp", windSp);
 
-            //день/ночь
+            // день/ночь
             double dayNight = current.path("is_day").asDouble();
-            if(dayNight == 1){
+            if (dayNight == 1) {
                 isDay = "true";
-            }else {
+            } else {
                 isDay = "false";
             }
-            weatherInfo.put("isDay",isDay);
+            weatherInfo.put("isDay", isDay);
 
-            //устанавливает image
+            // устанавливает image
             setImageSrc(isDay);
-            weatherInfo.put("ImageScr",image);
+            weatherInfo.put("ImageScr", image);
 
             return weatherInfo;
         } catch (Exception e) {
@@ -256,7 +257,7 @@ public class Weather extends Cities {
         return weatherInfo;
     }
 
-    //внутри
+    // внутри
     public HttpURLConnection httpAnfrage(String Url12) throws IOException {
         URL url = new URL(Url12);
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
@@ -277,7 +278,7 @@ public class Weather extends Cities {
         return responce;
     }
 
-    //надо выполнить
+    // надо выполнить
     public void zuweisung(Map<String, String> info) {
         this.temperature = info.get("temperature");
         this.rain = info.get("rain");
@@ -285,42 +286,45 @@ public class Weather extends Cities {
         this.windSp = info.get("windSp");
     }
 
-    //надо выполнить
-    public void zuweisungLocation(Map<String,Double> location){
+    // надо выполнить
+    public void zuweisungLocation(Map<String, Double> location) {
         this.latitude = location.get("latitude");
         this.longitude = location.get("longitude");
     }
 
-    public void setImageSrc(String isDay){
+    public void setImageSrc(String isDay) {
         String basic = "https://basmilius.github.io/weather-icons/production/fill/all/";
 
-        String day = basic + "clear-day.svg";  //солнечный день
-        String night = basic + "clear-night.svg";  //ясная ночь
-        String cloudyDay = basic + "overcast-day.svg";  //пасмурно день
-        String cloudyNight = basic + "overcast-night.svg";   //пасмурно ночь
-        String rainUrl = basic + "rain.svg";  //дождь
-        String partlyCloudyDay = basic + "partly-cloudy-day.svg";  //частично пасмурно день
-        String partlyCloudyNight = basic + "partly-cloudy-night.svg";   //частично пасмурно ночь
-        String wind = basic + "wind.svg";  //сильный ветер
-        
-        if(windSpeedNum >= 30){
+        String day = basic + "clear-day.svg"; // солнечный день
+        String night = basic + "clear-night.svg"; // ясная ночь
+        String cloudyDay = basic + "overcast-day.svg"; // пасмурно день
+        String cloudyNight = basic + "overcast-night.svg"; // пасмурно ночь
+        String rainUrl = basic + "rain.svg"; // дождь
+        String partlyCloudyDay = basic + "partly-cloudy-day.svg"; // частично пасмурно день
+        String partlyCloudyNight = basic + "partly-cloudy-night.svg"; // частично пасмурно ночь
+        String wind = basic + "wind.svg"; // сильный ветер
+
+        if (windSpeedNum >= 30) {
             image = wind;
-        } else if (rain.equals("weak rain") || rain.equals("rain")|| rain.equals("strong rain")) {
+        } else if (rain.equals("weak rain") || rain.equals("rain") || rain.equals("strong rain")) {
             image = rainUrl;
         } else if (isDay.equals("true") && cloudy.equals("sunny") && rain.equals("no rain")) {
             image = day;
-        }else if (isDay.equals("false") && cloudy.equals("sunny") && rain.equals("no rain")) {
+        } else if (isDay.equals("false") && cloudy.equals("sunny") && rain.equals("no rain")) {
             image = night;
-        } else if (isDay.equals("true") && (cloudy.equals("cloudy") || cloudy.equals("cloudy/foggy")) && (rain.equals("no rain")||rain.equals("almost no rain"))) {
-            image = cloudyDay;//пасмурный день
-        } else if (isDay.equals("true") && (cloudy.equals("partly cloudy")) && (rain.equals("no rain")||rain.equals("almost no rain"))) {
-            image = partlyCloudyDay; //частично пасмурный день
-        }else if (isDay.equals("false") && (cloudy.equals("cloudy") || cloudy.equals("cloudy/foggy")) && (rain.equals("no rain")||rain.equals("almost no rain"))) {
-            image = cloudyNight;//пасмурный ночь
-        } else if (isDay.equals("false") && (cloudy.equals("partly cloudy")) && (rain.equals("no rain")||rain.equals("almost no rain"))) {
-            image = partlyCloudyNight; //частично пасмурный ночь
+        } else if (isDay.equals("true") && (cloudy.equals("cloudy") || cloudy.equals("cloudy/foggy"))
+                && (rain.equals("no rain") || rain.equals("almost no rain"))) {
+            image = cloudyDay;// пасмурный день
+        } else if (isDay.equals("true") && (cloudy.equals("partly cloudy"))
+                && (rain.equals("no rain") || rain.equals("almost no rain"))) {
+            image = partlyCloudyDay; // частично пасмурный день
+        } else if (isDay.equals("false") && (cloudy.equals("cloudy") || cloudy.equals("cloudy/foggy"))
+                && (rain.equals("no rain") || rain.equals("almost no rain"))) {
+            image = cloudyNight;// пасмурный ночь
+        } else if (isDay.equals("false") && (cloudy.equals("partly cloudy"))
+                && (rain.equals("no rain") || rain.equals("almost no rain"))) {
+            image = partlyCloudyNight; // частично пасмурный ночь
         }
-
 
     }
 }

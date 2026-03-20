@@ -9,8 +9,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: root_password  # Пароль root пользователя
       MYSQL_DATABASE: weather  # Имя базы данных
-      MYSQL_USER: nikita  # Имя пользователя
-      MYSQL_PASSWORD: Nik12345!  # Пароль пользователя
+      MYSQL_USER: UserName  # Имя пользователя
+      MYSQL_PASSWORD: Password  # Пароль пользователя
     command: --bind-address=0.0.0.0  # Слушаем на всех интерфейсах
     volumes:
       - db_data:/var/lib/mysql  # Для сохранения данных базы данных
@@ -23,8 +23,8 @@ services:
       - "8080:80"  # Пробрасываем порт 8080 на хосте на порт 80 внутри контейнера
     environment:
       PMA_HOST: db  # Имя контейнера с MySQL
-      PMA_USER: nikita  # Имя пользователя для phpMyAdmin
-      PMA_PASSWORD: Nik12345!  # Пароль пользователя для phpMyAdmin
+      PMA_USER: UserName  # Имя пользователя для phpMyAdmin
+      PMA_PASSWORD: Password  # Пароль пользователя для phpMyAdmin
     depends_on:
       - db  # Убедитесь, что контейнер с MySQL запущен до phpMyAdmin
 
@@ -38,8 +38,8 @@ services:
       - "8081:8081"
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/weather
-      SPRING_DATASOURCE_USERNAME: nikita
-      SPRING_DATASOURCE_PASSWORD: Nik12345!
+      SPRING_DATASOURCE_USERNAME: UserName
+      SPRING_DATASOURCE_PASSWORD: Password
     depends_on:
       - db
 
