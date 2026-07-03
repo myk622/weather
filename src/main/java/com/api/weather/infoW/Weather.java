@@ -293,7 +293,7 @@ public class Weather extends Cities {
     }
 
     public void setImageSrc(String isDay) {
-        String basic = "https://basmilius.github.io/weather-icons/production/fill/all/";
+        String basic = "https://basmilius.github.io/meteocons/production/fill/svg/";
 
         String day = basic + "clear-day.svg"; // солнечный день
         String night = basic + "clear-night.svg"; // ясная ночь
