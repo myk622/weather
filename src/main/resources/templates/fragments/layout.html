@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/weather-svgrepo-com.svg}"/>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+    <title th:text="${title}">Weather forecast</title>
+</head>
+<body>
+<header th:fragment="header">
+    <h1>Weather forecast</h1>
+</header>
+
+<div th:fragment="toast" id="toastContainer">
+    <div th:if="${errorMessage}" class="toast toast--error" th:text="${errorMessage}"></div>
+    <div th:if="${successMessage}" class="toast toast--success" th:text="${successMessage}"></div>
+</div>
+
+<footer th:fragment="footer">
+    <p>&copy; 2026 Weather forecast</p>
+</footer>
+
+<script th:fragment="toast-script">
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll("#toastContainer .toast").forEach(function (toast) {
+            setTimeout(function () {
+                toast.style.transition = "opacity 200ms ease";
+                toast.style.opacity = "0";
+                setTimeout(function () { toast.remove(); }, 200);
+            }, 4000);
+        });
+    });
+</script>
+</body>
+</html>

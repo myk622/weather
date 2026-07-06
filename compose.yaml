@@ -1,47 +1,57 @@
-version: '3.8'
-
 services:
   db:
     image: mysql:8.0
     container_name: mysql_db_weather
-    ports:
-      - "3308:3306"  # Пробрасываем порт 3308 на хосте на порт 3306 внутри контейнера
     environment:
-      MYSQL_ROOT_PASSWORD: root_password  # Пароль root пользователя
-      MYSQL_DATABASE: weather  # Имя базы данных
-      MYSQL_USER: UserName  # Имя пользователя
-      MYSQL_PASSWORD: Password  # Пароль пользователя
-    command: --bind-address=0.0.0.0  # Слушаем на всех интерфейсах
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${SPRING_DATASOURCE_USERNAME}
+      MYSQL_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+    command: --bind-address=0.0.0.0
     volumes:
-      - db_data:/var/lib/mysql  # Для сохранения данных базы данных
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - weather-net
 
   phpmyadmin:
-    #обращается к контейнеру db
     image: phpmyadmin/phpmyadmin
     container_name: phpmyadmin_weather
-    ports:
-      - "8080:80"  # Пробрасываем порт 8080 на хосте на порт 80 внутри контейнера
     environment:
-      PMA_HOST: db  # Имя контейнера с MySQL
-      PMA_USER: UserName  # Имя пользователя для phpMyAdmin
-      PMA_PASSWORD: Password  # Пароль пользователя для phpMyAdmin
+      PMA_HOST: db
     depends_on:
-      - db  # Убедитесь, что контейнер с MySQL запущен до phpMyAdmin
+      - db
+    restart: unless-stopped
+    networks:
+      - weather-net
+      - web
 
-  app:
-    #обращается к контейнеру db
+  weather-app:
     build:
       context: .
       dockerfile: Dockerfile
+    image: ghcr.io/myk622/weather:latest
     container_name: mainSpring_weather
-    ports:
-      - "8081:8081"
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/weather
-      SPRING_DATASOURCE_USERNAME: UserName
-      SPRING_DATASOURCE_PASSWORD: Password
+    env_file:
+      - .env
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - weather-net
+      - web
+
+networks:
+  weather-net:
+    name: weather-net
+  web:
+    external: true
 
 volumes:
   db_data:

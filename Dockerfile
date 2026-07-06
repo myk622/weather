@@ -1,17 +1,14 @@
-# Используем официальный образ OpenJDK 17
-FROM eclipse-temurin:21-jdk
+# Прод-образ: только JRE, готовый jar собирается снаружи (mvn package)
+FROM eclipse-temurin:21-jre-alpine
 
-# Установка необходимых пакетов
-RUN apt-get update && apt-get install -y curl unzip && rm -rf /var/lib/apt/lists/*
+RUN addgroup -S app && adduser -S -G app app
 
-# Копируем исходные коды в контейнер
 COPY target/Weather-0.0.1-SNAPSHOT.jar /app.jar
+RUN chown app:app /app.jar
+USER app
 
-# Установка переменных окружения
 ENV JAVA_OPTS="-Xmx512m -Xms256m"
 
-# Экспортируем порт для доступа к приложению
-EXPOSE 8081
+EXPOSE 8080
 
-# Запуск приложения
-CMD ["java", "-jar", "/app.jar"]
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app.jar"]
